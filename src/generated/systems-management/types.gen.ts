@@ -454,7 +454,7 @@ export type FailedUnregisterRequest = {
      */
     id?: string | null;
     /**
-     * Represents the standard error structure.
+     * The error details describing why the unregister operation failed.
      */
     error?: HttpError | null;
 };
@@ -1153,7 +1153,7 @@ export type QueryJobsRequest = {
      * - lastUpdatedTimestamp: ISO-8601 formatted timestamp string specifying the last date the job was updated.
      * - dispatchedTimestamp: ISO-8601 formatted timestamp string specifying the date when the job was actually sent to the system.
      * - state: String representing the state of the job.
-     * - metadata: Object containg the the metadata of job. Example: metadata.queued
+     * - metadata: Object containing the metadata of job. Example: metadata.queued
      * - config.user: String representing the user who created the job.
      * - config.tgt: List of strings representing the targeted systems. Example: config.tgt.Contains("id")
      * - config.fun: List of strings representing the functions to be executed within the job. Example: config.fun.Contains("nisysmgmt.set_blackout")
@@ -1192,6 +1192,34 @@ export type QueryJobsResponse = {
      * The total number of resources that matched the query.
      */
     count?: number;
+};
+
+/**
+ * A request to query additional permissions for systems.
+ */
+export type QuerySystemPermissionsRequest = {
+    /**
+     * The identifiers of the systems whose permissions should be returned.
+     */
+    systemIds?: Array<string> | null;
+};
+
+/**
+ * Additional permissions and versions for the queried systems.
+ */
+export type QuerySystemPermissionsResponse = {
+    /**
+     * The permissions for each returned system.
+     */
+    systemPermissions?: Array<SystemPermissions> | null;
+    /**
+     * Whether the caller has both system:ReadMetadata and system-permissions:Update
+     * for every stored additional role assignment's system and workspace on the returned systems.
+     * This response-level flag is aggregated across all returned systems and does not identify
+     * which system has a non-editable assignment.
+     * Inaccessible or inexistent systems do not affect this flag.
+     */
+    isPermissionSetFullyEditable?: boolean;
 };
 
 /**
@@ -1487,6 +1515,38 @@ export type SystemPatchRequest = {
 };
 
 /**
+ * A role assigned to a system in a workspace.
+ */
+export type SystemPermissionAssignment = {
+    /**
+     * The workspace identifier.
+     */
+    workspace?: string | null;
+    /**
+     * The identifier of the role's policy template, as a hyphenated GUID without braces.
+     */
+    policyTemplateId?: string | null;
+};
+
+/**
+ * Additional role assignments and their version for a system.
+ */
+export type SystemPermissions = {
+    /**
+     * The identifier of the system.
+     */
+    systemId?: string | null;
+    /**
+     * Additional workspace role assignments, excluding the implicit Automated Agent role.
+     */
+    permissions?: Array<SystemPermissionAssignment> | null;
+    /**
+     * The current permissions version.
+     */
+    version?: number;
+};
+
+/**
  * Model for system ids and changes that need to be applied to the systems.
  */
 export type SystemUpdateInformation = {
@@ -1498,6 +1558,30 @@ export type SystemUpdateInformation = {
      * The system metadata.
      */
     systemMetadata?: SystemMetadata | null;
+};
+
+/**
+ * A request for the workspaces where the caller and every selected system have all the given privileges.
+ */
+export type SystemsAccessIntersectionRequest = {
+    /**
+     * The privileges to check. A workspace is returned only if the caller and every system have all of them.
+     */
+    privileges?: Array<string> | null;
+    /**
+     * The identifiers of the systems that must all have the privileges. Systems the caller cannot read are ignored.
+     */
+    minionIds?: Array<string> | null;
+};
+
+/**
+ * The workspaces where the caller and every selected system have all the requested privileges.
+ */
+export type SystemsAccessIntersectionResponse = {
+    /**
+     * The workspace identifiers. Empty when no selected system is readable or no workspace is shared.
+     */
+    workspaces?: Array<string> | null;
 };
 
 export type SystemsOrderByField = 'ID' | 'LAST_UPDATED_TIMESTAMP' | 'CREATED_TIMESTAMP' | 'ALIAS';
@@ -1646,6 +1730,16 @@ export type SystemsSummaryResponse = {
      * The number of virtual systems that have no connection to the server.
      */
     virtualCount?: number;
+};
+
+/**
+ * A request to replace additional permissions for systems.
+ */
+export type UpdateSystemPermissionsRequest = {
+    /**
+     * The systems, complete assignment lists, and expected versions to update.
+     */
+    systemPermissions?: Array<SystemPermissions> | null;
 };
 
 /**
@@ -2139,6 +2233,10 @@ export type GenerateVirtualSystemApiKeyErrors = {
      * System not found
      */
     404: BaseResponse;
+    /**
+     * The system's workspace or permissions changed while the API key was being generated. Generate the API key again.
+     */
+    409: BaseResponse;
 };
 
 export type GenerateVirtualSystemApiKeyError = GenerateVirtualSystemApiKeyErrors[keyof GenerateVirtualSystemApiKeyErrors];
@@ -2290,6 +2388,102 @@ export type UpdateSystemMetadataResponses = {
 };
 
 export type UpdateSystemMetadataResponse = UpdateSystemMetadataResponses[keyof UpdateSystemMetadataResponses];
+
+export type QuerySystemPermissionsData = {
+    /**
+     * A request to query additional permissions for systems.
+     */
+    body?: QuerySystemPermissionsRequest;
+    path?: never;
+    query?: never;
+    url: '/nisysmgmt/v1/query-system-permissions';
+};
+
+export type QuerySystemPermissionsErrors = {
+    /**
+     * The request is invalid or contains more than 1000 system identifiers.
+     */
+    400: BaseResponse;
+    /**
+     * The caller is not authenticated or lacks permissions.
+     */
+    401: BaseResponse;
+};
+
+export type QuerySystemPermissionsError = QuerySystemPermissionsErrors[keyof QuerySystemPermissionsErrors];
+
+export type QuerySystemPermissionsResponses = {
+    /**
+     * The readable systems and their additional role assignments.
+     */
+    200: QuerySystemPermissionsResponse;
+};
+
+export type QuerySystemPermissionsResponse2 = QuerySystemPermissionsResponses[keyof QuerySystemPermissionsResponses];
+
+export type UpdateSystemPermissionsData = {
+    /**
+     * A request to replace additional permissions for systems.
+     */
+    body?: UpdateSystemPermissionsRequest;
+    path?: never;
+    query?: never;
+    url: '/nisysmgmt/v1/update-system-permissions';
+};
+
+export type UpdateSystemPermissionsErrors = {
+    /**
+     * The request is invalid.
+     */
+    400: BaseResponse;
+    /**
+     * The caller is not authenticated or lacks update permissions.
+     */
+    401: BaseResponse;
+};
+
+export type UpdateSystemPermissionsError = UpdateSystemPermissionsErrors[keyof UpdateSystemPermissionsErrors];
+
+export type UpdateSystemPermissionsResponses = {
+    /**
+     * The errors for systems that could not be updated, if any.
+     */
+    200: BaseResponse;
+};
+
+export type UpdateSystemPermissionsResponse = UpdateSystemPermissionsResponses[keyof UpdateSystemPermissionsResponses];
+
+export type IntersectSystemsAccessData = {
+    /**
+     * A request for the workspaces where the caller and every selected system have all the given privileges.
+     */
+    body?: SystemsAccessIntersectionRequest;
+    path?: never;
+    query?: never;
+    url: '/nisysmgmt/v1/systems-access-intersection';
+};
+
+export type IntersectSystemsAccessErrors = {
+    /**
+     * The request is invalid, a privilege is not supported, or it has more than 1000 system identifiers.
+     */
+    400: BaseResponse;
+    /**
+     * The caller is not authenticated or lacks permissions.
+     */
+    401: BaseResponse;
+};
+
+export type IntersectSystemsAccessError = IntersectSystemsAccessErrors[keyof IntersectSystemsAccessErrors];
+
+export type IntersectSystemsAccessResponses = {
+    /**
+     * The workspaces where the caller and every readable selected system have all the privileges.
+     */
+    200: SystemsAccessIntersectionResponse;
+};
+
+export type IntersectSystemsAccessResponse = IntersectSystemsAccessResponses[keyof IntersectSystemsAccessResponses];
 
 export type RootEndpointData = {
     body?: never;

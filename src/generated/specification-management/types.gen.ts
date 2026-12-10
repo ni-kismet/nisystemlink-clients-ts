@@ -205,6 +205,22 @@ export type HttpError = {
 };
 
 /**
+ * Filters that map a specification to its measurement data.
+ */
+export type MeasurementMappingItem = {
+    /**
+     * Query string specifying the filter criteria for selecting test steps mapped to the specification.
+     * Uses the Dynamic LINQ format of the Test Monitor query-steps API <b>filter</b>.
+     */
+    filter?: string | null;
+    /**
+     * Query string specifying the filter criteria for selecting test results containing steps mapped to the specification.
+     * Uses the Dynamic LINQ format of the Test Monitor query-steps API <b>resultFilter</b>.
+     */
+    resultFilter?: string | null;
+};
+
+/**
  * Numeric condition value.
  */
 export type NumericConditionValue = ConditionValueBase & {
@@ -320,13 +336,15 @@ export type QuerySpecificationsRequest = {
      *
      * - <b>updatedAt</b>: ISO-8601 formatted UTC timestamp indicating when the specification was updated.
      *
+     * - <b>measurementMapping</b>: List of measurement mapping items of a specification, each with <b>filter</b> and <b>resultFilter</b> strings.
+     *
      */
     filter?: string | null;
     /**
      * Specifies the fields to include in the returned specifications. Fields you do not specify are
      * excluded. Returns all fields if no value is specified.
      */
-    projection?: Array<'ID' | 'PRODUCT_ID' | 'SPEC_ID' | 'NAME' | 'CATEGORY' | 'TYPE' | 'SYMBOL' | 'BLOCK' | 'LIMIT' | 'UNIT' | 'CONDITION_NAME' | 'CONDITION_VALUES' | 'CONDITION_UNIT' | 'CONDITION_TYPE' | 'KEYWORDS' | 'PROPERTIES' | 'WORKSPACE' | 'CREATED_AT' | 'CREATED_BY' | 'UPDATED_AT'> | null;
+    projection?: Array<'ID' | 'PRODUCT_ID' | 'SPEC_ID' | 'NAME' | 'CATEGORY' | 'TYPE' | 'SYMBOL' | 'BLOCK' | 'LIMIT' | 'UNIT' | 'CONDITION_NAME' | 'CONDITION_VALUES' | 'CONDITION_UNIT' | 'CONDITION_TYPE' | 'KEYWORDS' | 'PROPERTIES' | 'WORKSPACE' | 'CREATED_AT' | 'CREATED_BY' | 'UPDATED_AT' | 'MEASUREMENT_MAPPING'> | null;
     /**
      * Specifies the field to use to sort specifications. By default, specifications are sorted by <b>ID</b>.
      */
@@ -411,6 +429,10 @@ export type SpecificationBase = {
         [key: string]: string | null;
     } | null;
     /**
+     * Query filters used to associate the specification with its measurement data.
+     */
+    measurementMapping?: Array<MeasurementMappingItem> | null;
+    /**
      * Id of the workspace to which the specification will be associated.
      * Default workspace will be taken if the value is not given.
      */
@@ -493,7 +515,7 @@ export type UpdateSpecificationRequestObject = {
     /**
      * Limits of the specification.
      */
-    limit?: unknown;
+    limit?: SpecificationLimit | null;
     /**
      * Unit of the specification.
      */
@@ -502,6 +524,10 @@ export type UpdateSpecificationRequestObject = {
      * Conditions associated with the specification.
      */
     conditions?: Array<Condition> | null;
+    /**
+     * Query filters used to associate the specification with its measurement data.
+     */
+    measurementMapping?: Array<MeasurementMappingItem> | null;
     /**
      * Keywords or phrases associated with the specification.
      */

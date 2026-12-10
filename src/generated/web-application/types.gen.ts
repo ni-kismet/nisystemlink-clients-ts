@@ -17,7 +17,7 @@ export type WebApp = {
      * - <b>DataSpace</b>: a saved data-exploration workspace that captures queries, plots, and statistical analysis of parametric or data-table results.
      * - <b>WebVI</b>: a multi-file web application packaged as an *.nipkg, typically built with G Web Development Software. This type also covers other JavaScript-based UI applications.
      */
-    type?: 'WebVI' | 'DataSpace' | 'MSTRNavigation' | 'MSTRAttributeMapping' | 'Notebook';
+    type?: 'WebVI' | 'DataSpace' | 'MSTRNavigation' | 'MSTRAttributeMapping' | 'MSTRMultiDashboardReport' | 'Notebook';
     /**
      * The webapp name
      */
@@ -72,7 +72,7 @@ export type CreateWebAppRequest = {
      * - <b>DataSpace</b>: a saved data-exploration workspace configuration that captures queries, plots, and statistical analysis of parametric or data-table results.
      * - <b>WebVI</b>: a multi-file web application packaged as an *.nipkg, typically built with G Web Development Software. This type also covers other JavaScript-based UI applications.
      */
-    type?: 'WebVI' | 'DataSpace' | 'MSTRNavigation' | 'MSTRAttributeMapping' | 'Notebook';
+    type?: 'WebVI' | 'DataSpace' | 'MSTRNavigation' | 'MSTRAttributeMapping' | 'MSTRMultiDashboardReport' | 'Notebook';
     /**
      * The workspace Id for the webapp. If this is not specified, the webapp will be created in the default workspace.
      */
@@ -102,7 +102,7 @@ export type UpdateWebAppRequest = {
     /**
      * The webapp type. Changing a webapp's type after creation is accepted but should be done with caution: the existing stored content was written for the original type, and changing the type without also replacing the content is likely to produce a broken webapp.
      */
-    type?: 'WebVI' | 'DataSpace' | 'MSTRNavigation' | 'MSTRAttributeMapping' | 'Notebook';
+    type?: 'WebVI' | 'DataSpace' | 'MSTRNavigation' | 'MSTRAttributeMapping' | 'MSTRMultiDashboardReport' | 'Notebook';
     /**
      * The workspace Id for the webapp. If this is not specified, the webapp will remain in its existing workspace.
      */
@@ -421,9 +421,9 @@ export type ListWebappsData = {
          */
         name?: string;
         /**
-         * Filters the webapps to a single type, such as DataSpace, WebVI, MSTRNavigation, MSTRAttributeMapping, or Notebook.
+         * Filters the webapps to a single type, such as DataSpace, WebVI, MSTRNavigation, MSTRAttributeMapping, MSTRMultiDashboardReport, or Notebook.
          */
-        type?: 'WebVI' | 'DataSpace' | 'MSTRNavigation' | 'MSTRAttributeMapping' | 'Notebook';
+        type?: 'WebVI' | 'DataSpace' | 'MSTRNavigation' | 'MSTRAttributeMapping' | 'MSTRMultiDashboardReport' | 'Notebook';
         /**
          * Filters the webapps by the user Id of the owner
          */

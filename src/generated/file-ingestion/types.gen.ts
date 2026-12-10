@@ -91,6 +91,18 @@ export type FileMetadata = {
      */
     created?: string;
     /**
+     * The ID of the user who created the file, or null if not recorded
+     */
+    createdBy?: string | null;
+    /**
+     * The ID of the user who last modified the file metadata, initially the uploading user, or null if not recorded
+     */
+    updatedBy?: string | null;
+    /**
+     * The date and time the file metadata was last modified, initially the upload time, or null if not recorded
+     */
+    updated?: string | null;
+    /**
      * The file's ID within the service group
      */
     id?: string;
@@ -136,6 +148,14 @@ export type FileMetadata = {
  * File metadata returned by the linq query endpoint
  */
 export type LinqFileMetadata = {
+    /**
+     * The ID of the user who created the file, or null if not recorded
+     */
+    createdBy?: string | null;
+    /**
+     * The ID of the user who last modified the file metadata, initially the uploading user, or null if not recorded
+     */
+    updatedBy?: string | null;
     /**
      * The date and time the file was created in the file service
      */
@@ -432,6 +452,14 @@ export type V1Operations = {
  * Metadata for a file returned by the search-files endpoint
  */
 export type SearchFileMetadata = {
+    /**
+     * The ID of the user who created the file, or null if not recorded
+     */
+    createdBy?: string | null;
+    /**
+     * The ID of the user who last modified the file metadata, initially the uploading user, or null if not recorded
+     */
+    updatedBy?: string | null;
     /**
      * The file's unique identifier
      */

@@ -190,6 +190,7 @@ export const updatePolicy = <ThrowOnError extends boolean = false>(options: Opti
  *
  */
 export const getPolicyTemplates = <ThrowOnError extends boolean = false>(options?: Options<GetPolicyTemplatesData, ThrowOnError>): RequestResult<GetPolicyTemplatesResponses, GetPolicyTemplatesErrors, ThrowOnError> => (options?.client ?? client).get<GetPolicyTemplatesResponses, GetPolicyTemplatesErrors, ThrowOnError>({
+    querySerializer: { parameters: { isAssignableTo: { array: { explode: false } } } },
     security: [{ name: 'x-ni-api-key', type: 'apiKey' }],
     url: '/policy-templates',
     ...options

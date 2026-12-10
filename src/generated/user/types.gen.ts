@@ -15,7 +15,7 @@ export type User = {
      */
     id?: string;
     /**
-     * The type of user account
+     * The type of user account (user, service, or system)
      */
     type?: string;
     /**
@@ -76,6 +76,10 @@ export type User = {
      * The status of the users' registration
      */
     status?: 'pending' | 'active';
+    /**
+     * The identifier of the resource that owns this user account
+     */
+    owner?: string;
 };
 
 /**
@@ -275,12 +279,14 @@ export type QueryUsersData = {
          *
          * Valid user properties that can be used in the filter:
          * - id
+         * - type
          * - firstName
          * - lastName
          * - email
          * - niuaId
          * - login
          * - status
+         * - owner
          */
         filter?: string;
         /**
@@ -364,7 +370,7 @@ export type CreateUserData = {
         /**
          * Describes the type of account to create. Defaults to 'user' if not specified.
          */
-        type?: 'user' | 'service';
+        type?: 'user' | 'service' | 'system';
         /**
          * The user's first name
          */
@@ -374,21 +380,25 @@ export type CreateUserData = {
          */
         lastName?: string;
         /**
-         * Email address (Not valid for type 'service')
+         * Email address (Not valid for types 'service' and 'system')
          */
         email?: string;
         /**
-         * The user's contact phone number (Not valid for type 'service')
+         * The user's contact phone number (Not valid for types 'service' and 'system')
          */
         phone?: string;
         /**
-         * The external id (e.g. niuaId, SID, etc. but not valid for type 'service')
+         * The external id (e.g. niuaId, SID, etc.). Not valid for type 'service'. Required for type 'system'.
          */
         niuaId?: string;
         /**
-         * The login name of the user. This the "username" or equivalent entered when the user authenticates with the identity provider. (Not valid for type 'service')
+         * The login name of the user. This the "username" or equivalent entered when the user authenticates with the identity provider. (Not valid for types 'service' and 'system')
          */
         login?: string;
+        /**
+         * The id of the organization to create the account in. Required when using a whitelisted API key; other API keys create the account in their own organization and cannot specify a different one.
+         */
+        orgId?: string;
         /**
          * A list of policy ids. Defines the permissions of the user in the organization.
          */
@@ -403,6 +413,10 @@ export type CreateUserData = {
         properties?: {
             [key: string]: string;
         };
+        /**
+         * The identifier of the resource that owns this account. Only valid for type 'system'.
+         */
+        owner?: string;
     };
     path?: never;
     query?: never;
@@ -424,6 +438,22 @@ export type CreateUserErrors = {
      * Error response
      */
     401: {
+        error?: Error;
+    };
+    /**
+     * ErrorResponse
+     *
+     * Error response
+     */
+    403: {
+        error?: Error;
+    };
+    /**
+     * ErrorResponse
+     *
+     * Error response
+     */
+    409: {
         error?: Error;
     };
     /**
@@ -563,17 +593,21 @@ export type UpdateUserData = {
          */
         lastName?: string;
         /**
-         * Updated email address to apply (Not valid for type 'service')
+         * Updated email address to apply (Not valid for types 'service' and 'system')
          */
         email?: string;
         /**
-         * Updated phone number to apply (Not valid for type 'service')
+         * Updated phone number to apply (Not valid for types 'service' and 'system')
          */
         phone?: string;
         /**
-         * Updated login name to apply (Not valid for type 'service')
+         * Updated login name to apply (Not valid for types 'service' and 'system')
          */
         login?: string;
+        /**
+         * The id of the organization the system user belongs to. Required when using a whitelisted API key (system users only); other API keys can only update users in their own organization.
+         */
+        orgId?: string;
         /**
          * Updated list of policy ids. Defines the permissions of the user in the organization.
          */
@@ -614,6 +648,14 @@ export type UpdateUserErrors = {
      * Error response
      */
     401: {
+        error?: Error;
+    };
+    /**
+     * ErrorResponse
+     *
+     * Error response
+     */
+    403: {
         error?: Error;
     };
     /**
@@ -1108,6 +1150,59 @@ export type UpdateAuthMappingResponses = {
 };
 
 export type UpdateAuthMappingResponse = UpdateAuthMappingResponses[keyof UpdateAuthMappingResponses];
+
+export type GetDefaultOrgData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/default-org';
+};
+
+export type GetDefaultOrgErrors = {
+    /**
+     * ErrorResponse
+     *
+     * Error response
+     */
+    401: {
+        error?: Error;
+    };
+    /**
+     * ErrorResponse
+     *
+     * Error response
+     */
+    404: {
+        error?: Error;
+    };
+    /**
+     * ErrorResponse
+     *
+     * Error response
+     */
+    409: {
+        error?: Error;
+    };
+    /**
+     * ErrorResponse
+     *
+     * Error response
+     */
+    default: {
+        error?: Error;
+    };
+};
+
+export type GetDefaultOrgError = GetDefaultOrgErrors[keyof GetDefaultOrgErrors];
+
+export type GetDefaultOrgResponses = {
+    /**
+     * Auth Response
+     */
+    200: Org;
+};
+
+export type GetDefaultOrgResponse = GetDefaultOrgResponses[keyof GetDefaultOrgResponses];
 
 export type GetOrgData = {
     body?: never;

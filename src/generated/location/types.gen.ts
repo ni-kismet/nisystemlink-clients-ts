@@ -148,11 +148,11 @@ export type Location = {
      */
     updatedBy: string | null;
     /**
-     * The last user who updated any of the the location's paths.
+     * The last user who updated any of the location's paths.
      */
     pathUpdatedBy: string | null;
     /**
-     * The timestamp when any of the the location's paths was last updated.
+     * The timestamp when any of the location's paths was last updated.
      */
     pathUpdatedAt: string;
     /**

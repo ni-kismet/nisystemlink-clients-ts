@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateCommentsData, CreateCommentsErrors, CreateCommentsResponses, DeleteCommentsData, DeleteCommentsErrors, DeleteCommentsResponses, GetApiInfoData, GetApiInfoResponses, GetV1OperationsData, GetV1OperationsResponses, ListCommentsData, ListCommentsErrors, ListCommentsResponses, UpdateCommentData, UpdateCommentErrors, UpdateCommentResponses } from './types.gen';
+import type { CreateCommentsData, CreateCommentsErrors, CreateCommentsResponses, DeleteCommentsData, DeleteCommentsErrors, DeleteCommentsResponses, GetApiInfoData, GetApiInfoResponses, GetV1OperationsData, GetV1OperationsResponses, ListCommentsData, ListCommentsErrors, ListCommentsResponses, QueryCommentsData, QueryCommentsErrors, QueryCommentsResponses, UpdateCommentData, UpdateCommentErrors, UpdateCommentResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -88,6 +88,30 @@ export const updateComment = <ThrowOnError extends boolean = false>(options: Opt
 export const deleteComments = <ThrowOnError extends boolean = false>(options?: Options<DeleteCommentsData, ThrowOnError>): RequestResult<DeleteCommentsResponses, DeleteCommentsErrors, ThrowOnError> => (options?.client ?? client).post<DeleteCommentsResponses, DeleteCommentsErrors, ThrowOnError>({
     security: [{ name: 'X-NI-API-KEY', type: 'apiKey' }],
     url: '/nicomments/v1/delete-comments',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Query comments.
+ *
+ * Queries comments using a Dynamic LINQ filter expression. The filter supports
+ * querying on `id`, `resourceType`, `resourceId`, `workspace`, `createdBy`, `createdAt`,
+ * `updatedBy`, and `updatedAt`. Filtering by `message` is not supported.
+ * Filters are limited to 50,000 UTF-16 characters, 512 lexical tokens, 64 levels of nesting,
+ * and 16 negation, plus, or minus operators combined. At most 128 substitutions are allowed.
+ * The configured query execution timeout applies separately to retrieving comments and calculating the total count.
+ * If the requested total count exceeds 2,147,483,647, the request fails with
+ * a QueryCountLimitExceeded error. Refine the filter or query without a count.
+ * The request body size is limited by the service configuration, with a default of 65,536 bytes.
+ * For HTTP/1.1 chunked requests, the server also counts chunk framing toward this limit.
+ */
+export const queryComments = <ThrowOnError extends boolean = false>(options?: Options<QueryCommentsData, ThrowOnError>): RequestResult<QueryCommentsResponses, QueryCommentsErrors, ThrowOnError> => (options?.client ?? client).post<QueryCommentsResponses, QueryCommentsErrors, ThrowOnError>({
+    security: [{ name: 'X-NI-API-KEY', type: 'apiKey' }],
+    url: '/nicomments/v1/query-comments',
     ...options,
     headers: {
         'Content-Type': 'application/json',

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CancelJobsData, CancelJobsErrors, CancelJobsResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateVirtualSystemData, CreateVirtualSystemErrors, CreateVirtualSystemResponses, GenerateSystemsReportData, GenerateSystemsReportErrors, GenerateSystemsReportResponses, GenerateVirtualSystemApiKeyData, GenerateVirtualSystemApiKeyErrors, GenerateVirtualSystemApiKeyResponses, GetAllSystemsKeysData, GetAllSystemsKeysErrors, GetAllSystemsKeysResponses, GetJobsData, GetJobsErrors, GetJobsResponses, GetJobsSummaryData, GetJobsSummaryErrors, GetJobsSummaryResponses, GetPendingSystemsSummaryData, GetPendingSystemsSummaryErrors, GetPendingSystemsSummaryResponses, GetSystemsData, GetSystemsErrors, GetSystemsKeysData, GetSystemsKeysErrors, GetSystemsKeysResponses, GetSystemsResponses, GetSystemsSummaryData, GetSystemsSummaryErrors, GetSystemsSummaryResponses, ManageSystemsKeysData, ManageSystemsKeysErrors, ManageSystemsKeysResponses, QueryJobsData, QueryJobsErrors, QueryJobsResponses, QuerySystemsData, QuerySystemsErrors, QuerySystemsResponses, RemoveSystemsData, RemoveSystemsErrors, RemoveSystemsResponses, RootEndpointData, RootEndpointResponses, SearchSystemsData, SearchSystemsErrors, SearchSystemsResponses, UpdateSystemMetadataData, UpdateSystemMetadataErrors, UpdateSystemMetadataResponses, UpdateSystemsMetadataData, UpdateSystemsMetadataErrors, UpdateSystemsMetadataResponses, V1Data, V1Responses } from './types.gen';
+import type { CancelJobsData, CancelJobsErrors, CancelJobsResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateVirtualSystemData, CreateVirtualSystemErrors, CreateVirtualSystemResponses, GenerateSystemsReportData, GenerateSystemsReportErrors, GenerateSystemsReportResponses, GenerateVirtualSystemApiKeyData, GenerateVirtualSystemApiKeyErrors, GenerateVirtualSystemApiKeyResponses, GetAllSystemsKeysData, GetAllSystemsKeysErrors, GetAllSystemsKeysResponses, GetJobsData, GetJobsErrors, GetJobsResponses, GetJobsSummaryData, GetJobsSummaryErrors, GetJobsSummaryResponses, GetPendingSystemsSummaryData, GetPendingSystemsSummaryErrors, GetPendingSystemsSummaryResponses, GetSystemsData, GetSystemsErrors, GetSystemsKeysData, GetSystemsKeysErrors, GetSystemsKeysResponses, GetSystemsResponses, GetSystemsSummaryData, GetSystemsSummaryErrors, GetSystemsSummaryResponses, IntersectSystemsAccessData, IntersectSystemsAccessErrors, IntersectSystemsAccessResponses, ManageSystemsKeysData, ManageSystemsKeysErrors, ManageSystemsKeysResponses, QueryJobsData, QueryJobsErrors, QueryJobsResponses, QuerySystemPermissionsData, QuerySystemPermissionsErrors, QuerySystemPermissionsResponses, QuerySystemsData, QuerySystemsErrors, QuerySystemsResponses, RemoveSystemsData, RemoveSystemsErrors, RemoveSystemsResponses, RootEndpointData, RootEndpointResponses, SearchSystemsData, SearchSystemsErrors, SearchSystemsResponses, UpdateSystemMetadataData, UpdateSystemMetadataErrors, UpdateSystemMetadataResponses, UpdateSystemPermissionsData, UpdateSystemPermissionsErrors, UpdateSystemPermissionsResponses, UpdateSystemsMetadataData, UpdateSystemsMetadataErrors, UpdateSystemsMetadataResponses, V1Data, V1Responses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -349,6 +349,67 @@ export const updateSystemMetadata = <ThrowOnError extends boolean = false>(optio
     headers: {
         'Content-Type': 'application/json',
         ...options.headers
+    }
+});
+
+/**
+ * Query system permissions
+ *
+ * Returns additional role assignments and their current version for up to 1000 systems.
+ * Only systems and role assignments the caller has permission to read are returned.
+ * Systems without stored permission data return an empty list and version zero.
+ * IsPermissionSetFullyEditable is true when the caller has both system:ReadMetadata and system-permissions:Update
+ * for every stored assignment's system and workspace on the returned systems.
+ */
+export const querySystemPermissions = <ThrowOnError extends boolean = false>(options?: Options<QuerySystemPermissionsData, ThrowOnError>): RequestResult<QuerySystemPermissionsResponses, QuerySystemPermissionsErrors, ThrowOnError> => (options?.client ?? client).post<QuerySystemPermissionsResponses, QuerySystemPermissionsErrors, ThrowOnError>({
+    security: [{ name: 'X-NI-API-KEY', type: 'apiKey' }],
+    url: '/nisysmgmt/v1/query-system-permissions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Update system permissions
+ *
+ * Updates additional role assignments for up to 100 systems, with at most 99 assignments per system.
+ * Changed permissions require the current version and increment it on success.
+ * Unchanged requests succeed without checking or incrementing the version.
+ * After a successful change, the system's previous API key is invalidated.
+ * Systems running SystemLink Client receive new credentials automatically. For virtual systems, generate a new API key.
+ * The caller must be able to read the system and every submitted assignment's workspace.
+ * Changes require update permission in the system's workspace and wherever assignments are added or removed.
+ * Existing read-only assignments must be included unchanged.
+ * Stored assignments in unreadable workspaces are preserved and count toward the 99-assignment limit.
+ * Newly added assignments require existing roles assignable to systems.
+ * An empty assignment list clears additional permissions only when these checks pass. Failures are reported per system.
+ */
+export const updateSystemPermissions = <ThrowOnError extends boolean = false>(options?: Options<UpdateSystemPermissionsData, ThrowOnError>): RequestResult<UpdateSystemPermissionsResponses, UpdateSystemPermissionsErrors, ThrowOnError> => (options?.client ?? client).post<UpdateSystemPermissionsResponses, UpdateSystemPermissionsErrors, ThrowOnError>({
+    security: [{ name: 'X-NI-API-KEY', type: 'apiKey' }],
+    url: '/nisysmgmt/v1/update-system-permissions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Intersect systems access
+ *
+ * Returns the workspaces where both the caller and every selected system have all the given privileges, for up to 1000 systems.
+ * Systems the caller cannot read are ignored, and only workspaces where the caller has all the privileges are returned.
+ * Only privilege state:Read is currently supported, to list the workspaces whose states can be applied to the selected systems.
+ */
+export const intersectSystemsAccess = <ThrowOnError extends boolean = false>(options?: Options<IntersectSystemsAccessData, ThrowOnError>): RequestResult<IntersectSystemsAccessResponses, IntersectSystemsAccessErrors, ThrowOnError> => (options?.client ?? client).post<IntersectSystemsAccessResponses, IntersectSystemsAccessErrors, ThrowOnError>({
+    security: [{ name: 'X-NI-API-KEY', type: 'apiKey' }],
+    url: '/nisysmgmt/v1/systems-access-intersection',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
     }
 });
 

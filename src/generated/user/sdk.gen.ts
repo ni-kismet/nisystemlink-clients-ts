@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateAuthMappingData, CreateAuthMappingErrors, CreateAuthMappingResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeleteAuthMappingData, DeleteAuthMappingErrors, DeleteAuthMappingResponses, DeleteUserData, DeleteUserErrors, DeleteUserResponses, GetAuthMappingsData, GetAuthMappingsErrors, GetAuthMappingsResponses, GetOrgData, GetOrgErrors, GetOrgResponses, GetUserData, GetUserErrors, GetUserResponses, GetWorkspacesData, GetWorkspacesErrors, GetWorkspacesResponses, OpenWebSocketSessionData, OpenWebSocketSessionErrors, OpenWebSocketSessionResponses, QueryUsersData, QueryUsersErrors, QueryUsersResponses, UpdateAuthMappingData, UpdateAuthMappingErrors, UpdateAuthMappingResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses } from './types.gen';
+import type { CreateAuthMappingData, CreateAuthMappingErrors, CreateAuthMappingResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeleteAuthMappingData, DeleteAuthMappingErrors, DeleteAuthMappingResponses, DeleteUserData, DeleteUserErrors, DeleteUserResponses, GetAuthMappingsData, GetAuthMappingsErrors, GetAuthMappingsResponses, GetDefaultOrgData, GetDefaultOrgErrors, GetDefaultOrgResponses, GetOrgData, GetOrgErrors, GetOrgResponses, GetUserData, GetUserErrors, GetUserResponses, GetWorkspacesData, GetWorkspacesErrors, GetWorkspacesResponses, OpenWebSocketSessionData, OpenWebSocketSessionErrors, OpenWebSocketSessionResponses, QueryUsersData, QueryUsersErrors, QueryUsersResponses, UpdateAuthMappingData, UpdateAuthMappingErrors, UpdateAuthMappingResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -48,7 +48,11 @@ export const queryUsers = <ThrowOnError extends boolean = false>(options?: Optio
  * service account for machine-to-machine integrations such as automated
  * test execution or data ingestion pipelines. The account type defaults to
  * 'user' if not specified. Service accounts (type 'service') cannot have
- * email, phone, niuaId, or login fields set. In most deployments, human
+ * email, phone, niuaId, or login fields set. System accounts (type
+ * 'system') represent a system and cannot have email, phone, or login
+ * fields set, but require a niuaId; they can only be created with a
+ * whitelisted API key, which must also specify the organization in
+ * 'orgId'. System accounts cannot have policies. In most deployments, human
  * user accounts are created automatically on first sign-in via an identity
  * provider, so explicit creation is typically reserved for service
  * accounts or advance provisioning.
@@ -111,6 +115,12 @@ export const getUser = <ThrowOnError extends boolean = false>(options: Options<G
  * <b>email</b>, and <b>login</b> fields are automatically managed by the application
  * and will be overwritten with values from the identity provider the next
  * time the user logs in.
+ *
+ * Accounts with <b>type == "system"</b> can only be updated with a
+ * whitelisted API key, which must also specify the organization in
+ * <b>orgId</b>. Whitelisted API keys cannot update accounts of any other
+ * type. Only firstName, lastName, keywords, and properties can be
+ * updated for system accounts; policies must be empty.
  *
  */
 export const updateUser = <ThrowOnError extends boolean = false>(options: Options<UpdateUserData, ThrowOnError>): RequestResult<UpdateUserResponses, UpdateUserErrors, ThrowOnError> => (options.client ?? client).put<UpdateUserResponses, UpdateUserErrors, ThrowOnError>({
@@ -252,6 +262,20 @@ export const updateAuthMapping = <ThrowOnError extends boolean = false>(options:
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Get the default organization
+ *
+ * Returns the configured single organization, including its ID, owner,
+ * and workspaces. Requires a whitelisted API key. Returns 409 when the
+ * SINGLE_ORGANIZATION setting is unset or empty.
+ *
+ */
+export const getDefaultOrg = <ThrowOnError extends boolean = false>(options?: Options<GetDefaultOrgData, ThrowOnError>): RequestResult<GetDefaultOrgResponses, GetDefaultOrgErrors, ThrowOnError> => (options?.client ?? client).get<GetDefaultOrgResponses, GetDefaultOrgErrors, ThrowOnError>({
+    security: [{ name: 'x-ni-api-key', type: 'apiKey' }],
+    url: '/default-org',
+    ...options
 });
 
 /**

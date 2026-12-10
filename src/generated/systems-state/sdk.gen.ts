@@ -64,8 +64,8 @@ export const revertStateVersion = <ThrowOnError extends boolean = false>(options
  * List states
  *
  * Returns metadata for all states the caller has access to. Use the optional query
- * parameters to filter by workspace, distribution, or architecture and to page through
- * results with skip and take.
+ * parameters to filter by workspace (one or a comma-separated list), distribution, or
+ * architecture and to page through results with skip and take.
  */
 export const getStates = <ThrowOnError extends boolean = false>(options?: Options<GetStatesData, ThrowOnError>): RequestResult<GetStatesResponses, GetStatesErrors, ThrowOnError> => (options?.client ?? client).get<GetStatesResponses, GetStatesErrors, ThrowOnError>({
     security: [{ name: 'X-NI-API-KEY', type: 'apiKey' }],
