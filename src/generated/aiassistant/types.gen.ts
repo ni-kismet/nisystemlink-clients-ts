@@ -970,7 +970,7 @@ export type McpNiaiassistantV1McpPostResponses = {
     /**
      * MCP notification accepted (no response body)
      */
-    202: unknown;
+    202: void;
 };
 
 export type McpNiaiassistantV1McpPostResponse = McpNiaiassistantV1McpPostResponses[keyof McpNiaiassistantV1McpPostResponses];

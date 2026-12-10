@@ -126,6 +126,28 @@ async function main(): Promise<void> {
         input: specInput,
         output: { path: outputPath },
         plugins: [...PLUGINS],
+        parser: {
+          hooks: {
+            events: {
+              'plugin:handler:before': ({ plugin }) => {
+                // @hey-api/shared only maps body-less 204 to `void`; body-less 202 becomes `unknown`,
+                // which collapses multi-2xx response unions to `unknown`.
+                for (const pathItem of Object.values(plugin.context.ir.paths ?? {})) {
+                  for (const op of Object.values(pathItem ?? {})) {
+                    const responses = (op as { responses?: Record<string, { mediaType?: string; schema?: { type?: string } }> })?.responses;
+                    if (!responses?.['202'] || responses['202'].mediaType || responses['202'].schema?.type !== 'unknown') continue;
+                    const hasTyped2xx = Object.entries(responses).some(
+                      ([code, res]) => code.startsWith('2') && code !== '202' && res.schema?.type !== 'unknown',
+                    );
+                    if (hasTyped2xx) {
+                      responses['202'].schema.type = 'void';
+                    }
+                  }
+                }
+              },
+            },
+          },
+        },
       });
       process.stdout.write('✓\n');
       succeeded++;
