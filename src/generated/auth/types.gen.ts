@@ -84,7 +84,15 @@ export type PolicyTemplate = {
      * A list of statements defining the actions the user can perform on a resource
      */
     statements?: Array<Statement>;
+    isAssignableTo?: PolicyTemplateIsAssignableTo;
 };
+
+/**
+ * Policy Template Is Assignable To
+ *
+ * The kinds of resources the policy template can be assigned to. Empty by default. When omitted on update, the existing value is preserved.
+ */
+export type PolicyTemplateIsAssignableTo = Array<'system'>;
 
 /**
  * Statement
@@ -1184,6 +1192,10 @@ export type GetPolicyTemplatesData = {
          */
         id?: string;
         /**
+         * Filters the policy-templates by the kinds of resources they can be assigned to. Can be a comma-separated list of resource kinds. Returns the policy-templates assignable to at least one of the given kinds.
+         */
+        isAssignableTo?: Array<'system'>;
+        /**
          * How many policy-templates to skip in the result when paging.
          */
         skip?: number;
@@ -1269,6 +1281,7 @@ export type CreatePolicyTemplateData = {
         properties?: {
             [key: string]: string;
         };
+        isAssignableTo?: PolicyTemplateIsAssignableTo;
     };
     path?: never;
     query?: never;
@@ -1438,6 +1451,7 @@ export type UpdatePolicyTemplateData = {
         properties?: {
             [key: string]: string;
         };
+        isAssignableTo?: PolicyTemplateIsAssignableTo;
     };
     path: {
         /**

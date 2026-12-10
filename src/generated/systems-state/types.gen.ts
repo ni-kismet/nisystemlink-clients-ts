@@ -435,7 +435,7 @@ export type GetStatesData = {
          */
         Take?: number;
         /**
-         * The workspace id of the states.
+         * The workspace id of the states. To get the states of several workspaces, provide a comma-separated list of workspace ids.
          */
         Workspace?: string;
         /**

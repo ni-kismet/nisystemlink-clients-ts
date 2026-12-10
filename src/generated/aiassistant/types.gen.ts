@@ -5,23 +5,28 @@ export type ClientOptions = {
 };
 
 /**
- * ApiVersion
+ * AIAssistantOperations
  *
- * Version metadata and supported operations.
+ * Operations exposed by the AI Assistant API.
  */
-export type ApiVersion = {
+export type AiAssistantOperations = {
     /**
-     * Version
+     * Chat and login endpoints backed by Nigel.
      */
-    version: number;
+    chat: Operation;
     /**
-     * Uri
+     * MCP server exposing backend tools.
      */
-    uri: string;
-    /**
-     * Objectoperations
-     */
-    objectOperations: Array<ObjectOperations>;
+    mcp: Operation;
+};
+
+/**
+ * ApiVersions
+ *
+ * Operations available in each version of the API.
+ */
+export type ApiVersions = {
+    v1: V1Operations;
 };
 
 /**
@@ -283,6 +288,60 @@ export type InnerError = {
 };
 
 /**
+ * JsonRpcErrorData
+ *
+ * Additional error details.
+ */
+export type JsonRpcErrorData = {
+    /**
+     * Name
+     *
+     * Error name.
+     */
+    name: string;
+};
+
+/**
+ * JsonRpcErrorResponse
+ *
+ * JSON-RPC 2.0 error response.
+ */
+export type JsonRpcErrorResponse = {
+    /**
+     * Jsonrpc
+     */
+    jsonrpc?: '2.0';
+    /**
+     * Id
+     *
+     * Always null.
+     */
+    id?: null;
+    error: JsonRpcRequestError;
+};
+
+/**
+ * JsonRpcRequestError
+ *
+ * JSON-RPC error.
+ */
+export type JsonRpcRequestError = {
+    /**
+     * Code
+     *
+     * Error code.
+     */
+    code: number;
+    /**
+     * Message
+     *
+     * Error message.
+     */
+    message: string;
+    data: JsonRpcErrorData;
+};
+
+/**
  * LogoutResponse
  *
  * Response model for logout endpoint.
@@ -303,51 +362,11 @@ export type LogoutResponse = {
 };
 
 /**
- * ObjectOperations
- *
- * Collection of operations for an API object type.
- */
-export type ObjectOperations = {
-    /**
-     * Objecttype
-     */
-    objectType: string;
-    /**
-     * Operations
-     */
-    operations: Array<Operation>;
-};
-
-/**
  * Operation
  *
- * Operation metadata for a specific API action.
+ * Availability and version of an API operation.
  */
 export type Operation = {
-    /**
-     * Name
-     *
-     * Operation identifier
-     */
-    name: string;
-    /**
-     * Method
-     *
-     * HTTP method used by the operation
-     */
-    method: string;
-    /**
-     * Endpoint
-     *
-     * Route path for the operation
-     */
-    endpoint: string;
-    /**
-     * Description
-     *
-     * What the operation does
-     */
-    description: string;
     /**
      * Available
      */
@@ -376,12 +395,6 @@ export type ThreadMessage = {
      * Message role: 'user' or 'assistant'
      */
     role: string;
-    /**
-     * Content
-     *
-     * Message content
-     */
-    content: string;
     /**
      * State
      *
@@ -505,12 +518,6 @@ export type UiMessage = {
      * Message parts
      */
     parts?: Array<UiMessagePart>;
-    /**
-     * Content
-     *
-     * Legacy content field
-     */
-    content?: string | null;
     [key: string]: unknown;
 };
 
@@ -574,6 +581,23 @@ export type UiMessagePart = {
      * The approval request ID, when this tool call awaited or received a decision.
      */
     approvalId?: string | null;
+    /**
+     * Metadata
+     *
+     * Originating request context for a tool part, e.g. {'executionContext': ...}, so a reloaded client can tell whether a still-pending tool is being resumed in the same context it started.
+     */
+    metadata?: {
+        [key: string]: unknown;
+    } | null;
+};
+
+/**
+ * V1Operations
+ *
+ * Operations available in version 1 of the API.
+ */
+export type V1Operations = {
+    operations: AiAssistantOperations;
 };
 
 export type RootNiaiassistantGetData = {
@@ -585,11 +609,9 @@ export type RootNiaiassistantGetData = {
 
 export type RootNiaiassistantGetResponses = {
     /**
-     * Response Root Niaiassistant Get
-     *
      * Successful Response
      */
-    200: Array<ApiVersion>;
+    200: ApiVersions;
 };
 
 export type RootNiaiassistantGetResponse = RootNiaiassistantGetResponses[keyof RootNiaiassistantGetResponses];
@@ -605,7 +627,7 @@ export type RootV1NiaiassistantV1GetResponses = {
     /**
      * Successful Response
      */
-    200: ApiVersion;
+    200: V1Operations;
 };
 
 export type RootV1NiaiassistantV1GetResponse = RootV1NiaiassistantV1GetResponses[keyof RootV1NiaiassistantV1GetResponses];
@@ -873,3 +895,82 @@ export type GetThreadNiaiassistantV1ChatThreadsThreadIdGetResponses = {
 };
 
 export type GetThreadNiaiassistantV1ChatThreadsThreadIdGetResponse = GetThreadNiaiassistantV1ChatThreadsThreadIdGetResponses[keyof GetThreadNiaiassistantV1ChatThreadsThreadIdGetResponses];
+
+export type McpNiaiassistantV1McpPostData = {
+    /**
+     * JSON-RPC 2.0 request or notification for an MCP method.
+     */
+    body: {
+        jsonrpc: '2.0';
+        /**
+         * Request ID, returned unchanged in the response. Omit it to send a notification, which gets no response body.
+         */
+        id?: string | number;
+        /**
+         * MCP method, such as tools/list or tools/call.
+         */
+        method: string;
+        /**
+         * Parameters of the MCP method.
+         */
+        params?: {
+            [key: string]: unknown;
+        };
+    };
+    path?: never;
+    query?: never;
+    url: '/niaiassistant/v1/mcp/';
+};
+
+export type McpNiaiassistantV1McpPostErrors = {
+    /**
+     * Authentication required
+     */
+    401: JsonRpcErrorResponse;
+    /**
+     * Insufficient permissions
+     */
+    403: JsonRpcErrorResponse;
+    /**
+     * Rate limit exceeded
+     */
+    429: JsonRpcErrorResponse;
+};
+
+export type McpNiaiassistantV1McpPostError = McpNiaiassistantV1McpPostErrors[keyof McpNiaiassistantV1McpPostErrors];
+
+export type McpNiaiassistantV1McpPostResponses = {
+    /**
+     * JSON-RPC 2.0 response with either the result or the error of the MCP method.
+     */
+    200: {
+        jsonrpc: '2.0';
+        /**
+         * ID of the request that this response answers.
+         */
+        id: string | number;
+        /**
+         * Result of the MCP method.
+         */
+        result?: {
+            [key: string]: unknown;
+        };
+        /**
+         * Error of the MCP method, returned instead of result.
+         */
+        error?: {
+            code: number;
+            message: string;
+            /**
+             * Additional error details.
+             */
+            data?: unknown;
+        };
+    };
+    /**
+     * MCP notification accepted (no response body)
+     */
+    202: void;
+};
+
+export type McpNiaiassistantV1McpPostResponse = McpNiaiassistantV1McpPostResponses[keyof McpNiaiassistantV1McpPostResponses];

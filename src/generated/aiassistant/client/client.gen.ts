@@ -112,6 +112,9 @@ export const createClient = (config: Config = {}): Client => {
       };
 
       if (response.ok) {
+        if (opts.method === 'POST' && opts.url === '/niaiassistant/v1/mcp/' && response.status === 202) {
+          return opts.responseStyle === 'data' ? undefined : { data: undefined, ...result };
+        }
         const parseAs =
           (opts.parseAs === 'auto'
             ? getParseAs(response.headers.get('Content-Type'))

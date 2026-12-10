@@ -59,20 +59,21 @@
     }
   },
   "devDependencies": {
-    "@hey-api/openapi-ts": "0.97.3",
+    "@hey-api/openapi-ts": "^0.99.0",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^25.9.9",
-    "@vitest/ui": "^5.0.5",
+    "@types/node": "^26.6.12",
+    "@vitest/ui": "^5.1.2",
     "beachball": "^2.66.0",
-    "dotenv": "^16.6.1",
-    "tsup": "^8.5.1",
+    "dotenv": "^18.0.10",
+    "js-yaml": "^4.3.3",
+    "tsup": "^9.0.0",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3",
-    "vitest": "^5.0.5"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "overrides": {
-    "esbuild": "^0.28.1",
-    "@hey-api/json-schema-ref-parser": "1.4.1"
+    "cross-spawn": "^7.1.2",
+    "js-yaml": "^4.3.3"
   },
   "exports": {
     "./client": {

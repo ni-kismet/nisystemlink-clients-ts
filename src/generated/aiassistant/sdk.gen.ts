@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChatNiaiassistantV1ChatPostData, ChatNiaiassistantV1ChatPostErrors, ChatNiaiassistantV1ChatPostResponses, CheckAuthNiaiassistantV1AuthCheckGetData, CheckAuthNiaiassistantV1AuthCheckGetErrors, CheckAuthNiaiassistantV1AuthCheckGetResponses, GetThreadNiaiassistantV1ChatThreadsThreadIdGetData, GetThreadNiaiassistantV1ChatThreadsThreadIdGetErrors, GetThreadNiaiassistantV1ChatThreadsThreadIdGetResponses, LoginNiaiassistantV1AuthLoginGetData, LoginNiaiassistantV1AuthLoginGetErrors, LoginNiaiassistantV1AuthLoginGetResponses, LogoutNiaiassistantV1AuthLogoutPostData, LogoutNiaiassistantV1AuthLogoutPostErrors, LogoutNiaiassistantV1AuthLogoutPostResponses, OauthCallbackNiaiassistantV1AuthCallbackGetData, OauthCallbackNiaiassistantV1AuthCallbackGetErrors, OauthCallbackNiaiassistantV1AuthCallbackGetResponses, RootNiaiassistantGetData, RootNiaiassistantGetResponses, RootV1NiaiassistantV1GetData, RootV1NiaiassistantV1GetResponses } from './types.gen';
+import type { ChatNiaiassistantV1ChatPostData, ChatNiaiassistantV1ChatPostErrors, ChatNiaiassistantV1ChatPostResponses, CheckAuthNiaiassistantV1AuthCheckGetData, CheckAuthNiaiassistantV1AuthCheckGetErrors, CheckAuthNiaiassistantV1AuthCheckGetResponses, GetThreadNiaiassistantV1ChatThreadsThreadIdGetData, GetThreadNiaiassistantV1ChatThreadsThreadIdGetErrors, GetThreadNiaiassistantV1ChatThreadsThreadIdGetResponses, LoginNiaiassistantV1AuthLoginGetData, LoginNiaiassistantV1AuthLoginGetErrors, LoginNiaiassistantV1AuthLoginGetResponses, LogoutNiaiassistantV1AuthLogoutPostData, LogoutNiaiassistantV1AuthLogoutPostErrors, LogoutNiaiassistantV1AuthLogoutPostResponses, McpNiaiassistantV1McpPostData, McpNiaiassistantV1McpPostErrors, McpNiaiassistantV1McpPostResponses, OauthCallbackNiaiassistantV1AuthCallbackGetData, OauthCallbackNiaiassistantV1AuthCallbackGetErrors, OauthCallbackNiaiassistantV1AuthCallbackGetResponses, RootNiaiassistantGetData, RootNiaiassistantGetResponses, RootV1NiaiassistantV1GetData, RootV1NiaiassistantV1GetResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -21,14 +21,14 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * Root
  *
- * Returns information and available operations for all versions of the API.
+ * Returns information about API versions and available operations.
  */
 export const rootNiaiassistantGet = <ThrowOnError extends boolean = false>(options?: Options<RootNiaiassistantGetData, ThrowOnError>): RequestResult<RootNiaiassistantGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RootNiaiassistantGetResponses, unknown, ThrowOnError>({ url: '/niaiassistant', ...options });
 
 /**
  * Root V1
  *
- * Returns information and available operations for version 1 of the API.
+ * Returns available operations for version 1 of the API.
  */
 export const rootV1NiaiassistantV1Get = <ThrowOnError extends boolean = false>(options?: Options<RootV1NiaiassistantV1GetData, ThrowOnError>): RequestResult<RootV1NiaiassistantV1GetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RootV1NiaiassistantV1GetResponses, unknown, ThrowOnError>({ url: '/niaiassistant/v1', ...options });
 
@@ -123,4 +123,21 @@ export const getThreadNiaiassistantV1ChatThreadsThreadIdGet = <ThrowOnError exte
     security: [{ name: 'x-ni-api-key', type: 'apiKey' }],
     url: '/niaiassistant/v1/chat/threads/{thread_id}',
     ...options
+});
+
+/**
+ * Model Context Protocol endpoint for AI Assistant
+ *
+ * Returns the result of a Model Context Protocol (MCP) request, such as the list of AI Assistant tools or the output of a tool call. Authenticate with the `X-NI-API-KEY` header or, for MCP clients that cannot send it, the `X-API-KEY` header. When both headers are sent, `X-NI-API-KEY` takes precedence.
+ *
+ * For more information, see [Connecting AI Assistants to the SystemLink MCP Server](https://www.ni.com/docs/en-US/bundle/systemlink/page/connect-mcp-server.html).
+ */
+export const mcpNiaiassistantV1McpPost = <ThrowOnError extends boolean = false>(options: Options<McpNiaiassistantV1McpPostData, ThrowOnError>): RequestResult<McpNiaiassistantV1McpPostResponses, McpNiaiassistantV1McpPostErrors, ThrowOnError> => (options.client ?? client).post<McpNiaiassistantV1McpPostResponses, McpNiaiassistantV1McpPostErrors, ThrowOnError>({
+    security: [{ name: 'x-ni-api-key', type: 'apiKey' }, { name: 'X-API-KEY', type: 'apiKey' }],
+    url: '/niaiassistant/v1/mcp/',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });

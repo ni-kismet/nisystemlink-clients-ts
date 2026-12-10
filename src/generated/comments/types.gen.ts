@@ -281,6 +281,123 @@ export type Operation = {
 };
 
 /**
+ * Query Comments Request
+ *
+ * Request information for the query comments API.
+ */
+export type QueryCommentsRequest = {
+    /**
+     * The comment query filter in <a href="https://github.com/ni/systemlink-OpenAPI-documents/wiki/Dynamic-Linq-Query-Language">Dynamic Linq</a> format.
+     * The filter is limited to 50,000 UTF-16 characters, 512 lexical tokens, 64 levels of nesting,
+     * and 16 negation, plus, or minus operators combined.
+     *
+     *
+     *
+     * Operators:
+     *
+     * - Equals operator '='. Example: 'x = y' or 'x == y'
+     *
+     * - Not equal operator '!='. Example: 'x != y'
+     *
+     * - Greater than operator '>'. Example: 'x > y'
+     *
+     * - Greater than or equal operator '>='. Example: 'x >= y'
+     *
+     * - Less than operator '<'. Example: 'x < y'
+     *
+     * - Less than or equal operator '<='. Example: 'x <= y'
+     *
+     * - Logical AND operator 'and'. Example: 'x and y' or 'x && y'
+     *
+     * - Logical OR operator 'or'. Example: 'x or y' or 'x || y'
+     *
+     * - Contains operator '.Contains()', used to check whether a string contains another string or a collection contains an element. Example: 'x.Contains("y")'
+     *
+     * - Does not contain operator '!.Contains()', used to check whether a string or collection does not contain a value. Example: '!x.Contains("y")'
+     *
+     *
+     *
+     * Allowed properties in the filter are:
+     *
+     * - `id`: String representing the ID of a comment.
+     *
+     * - `resourceType`: String representing the type of resource that is being commented on.
+     *
+     * - `resourceId`: String representing the unique id of the resource the comment belongs to.
+     *
+     * - `workspace`: String representing the workspace id of the comment.
+     *
+     * - `mentionedUsers`: Collection of user IDs mentioned in the comment. Use `mentionedUsers.Contains(@0)` to match
+     * comments that mention an exact user ID, or `!mentionedUsers.Contains(@0)` to match comments that do not.
+     * Comments with no mentioned users never match `Contains` and always match `!Contains`.
+     *
+     * - `createdBy`: String representing the id of the user who created the comment.
+     *
+     * - `createdAt`: ISO-8601 formatted timestamp indicating when the comment was created.
+     *
+     * - `updatedBy`: String representing the id of the user who updated the comment.
+     *
+     * - `updatedAt`: ISO-8601 formatted timestamp indicating when the comment was most recently updated.
+     *
+     */
+    filter?: string | null;
+    /**
+     * Makes substitutions in the query filter expression using non-negative integers. These integers use the
+     * `@` symbol as a prefix. The filter expression replaces each substitution with the element at the corresponding
+     * index in this list. The index is zero-based. At most 128 substitutions are allowed.
+     */
+    substitutions?: Array<unknown> | null;
+    /**
+     * Maximum number of comments to return in the response. Defaults to the configured maximum,
+     * which is 1000 unless overridden. Set to 0 with returnCount true to return only the count,
+     * with no comments or continuation token. Negative values, 0 without returnCount true,
+     * and values above the configured maximum are rejected.
+     */
+    take?: number | null;
+    /**
+     * Field by which comments can be ordered/sorted. Defaults to CREATED_AT, with ID as the tie-breaker.
+     * Unsupported values are rejected.
+     */
+    orderBy?: 'CREATED_AT' | 'UPDATED_AT' | 'ID';
+    /**
+     * Whether to return the comments in descending order. By default, comments are sorted in descending order.
+     */
+    descending?: boolean | null;
+    /**
+     * Whether to return the total count of comments matching the filter. Defaults to false.
+     * The query fails if the count exceeds 2,147,483,647.
+     */
+    returnCount?: boolean | null;
+    /**
+     * Continuation token from a previous query response. Provide this to retrieve the next page of results.
+     * The token must not exceed 1024 characters.
+     */
+    continuationToken?: string | null;
+};
+
+/**
+ * Query Comments Response
+ *
+ * Response information for query comments API.
+ */
+export type QueryCommentsResponse = {
+    /**
+     * List of comments matching the query.
+     */
+    comments?: Array<ListCommentResponse> | null;
+    /**
+     * Total number of comments matching the filter, disregarding the take value and continuation token.
+     * Null if count was not requested.
+     * The query fails if the count exceeds 2,147,483,647.
+     */
+    totalCount?: number | null;
+    /**
+     * Continuation token to retrieve the next page of results. Null if there are no more results.
+     */
+    continuationToken?: string | null;
+};
+
+/**
  * Update Comment Request
  *
  * Request information for the update comment API.
@@ -333,6 +450,10 @@ export type V1Operations = {
      * Delete one or more comments.
      */
     deleteComments: Operation;
+    /**
+     * Query comments.
+     */
+    queryComments: Operation;
 };
 
 /**
@@ -505,6 +626,56 @@ export type DeleteCommentsResponses = {
 };
 
 export type DeleteCommentsResponse = DeleteCommentsResponses[keyof DeleteCommentsResponses];
+
+export type QueryCommentsData = {
+    /**
+     * Query Comments Request
+     *
+     * Request information for the query comments API.
+     */
+    body?: QueryCommentsRequest;
+    path?: never;
+    query?: never;
+    url: '/nicomments/v1/query-comments';
+};
+
+export type QueryCommentsErrors = {
+    /**
+     * Bad Request.
+     */
+    400: unknown;
+    /**
+     * Unauthorized.
+     */
+    401: unknown;
+    /**
+     * Query execution timed out.
+     */
+    408: unknown;
+    /**
+     * Request body is too large.
+     */
+    413: HttpError;
+    /**
+     * The requested total count exceeds the supported maximum, or a service error occurred.
+     */
+    500: unknown;
+    /**
+     * Error
+     */
+    default: HttpError;
+};
+
+export type QueryCommentsError = QueryCommentsErrors[keyof QueryCommentsErrors];
+
+export type QueryCommentsResponses = {
+    /**
+     * Response information for Query Comments API.
+     */
+    200: QueryCommentsResponse;
+};
+
+export type QueryCommentsResponse2 = QueryCommentsResponses[keyof QueryCommentsResponses];
 
 export type GetApiInfoData = {
     body?: never;

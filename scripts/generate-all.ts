@@ -14,6 +14,7 @@
 
 import { createClient as generate } from '@hey-api/openapi-ts';
 import yaml from 'js-yaml';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { specPatches } from './spec-patches.js';
@@ -115,6 +116,7 @@ async function main(): Promise<void> {
 
     try {
       const patchFn = specPatches[service.name];
+      let bodylessMcp202 = false;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let specInput: any = inputUrl;
       if (patchFn) {
@@ -126,7 +128,36 @@ async function main(): Promise<void> {
         input: specInput,
         output: { path: outputPath },
         plugins: [...PLUGINS],
+        parser: {
+          hooks: {
+            events: {
+              'plugin:handler:before': ({ plugin }) => {
+                if (service.name !== 'aiassistant') return;
+                const response = plugin.context.ir.paths?.['/niaiassistant/v1/mcp/']?.post?.responses?.['202'];
+                // A bodyless 202 otherwise becomes unknown and erases the typed 200 response.
+                if (response && !response.mediaType && (response.schema.type === 'unknown' || response.schema.type === 'void')) {
+                  response.schema.type = 'void';
+                  bodylessMcp202 = true;
+                }
+              },
+            },
+          },
+        },
       });
+      if (bodylessMcp202) {
+        const clientPath = resolve(outputPath, 'client/client.gen.ts');
+        const client = readFileSync(clientPath, 'utf8');
+        const marker = "      if (response.ok) {\n        const parseAs =";
+        const parts = client.split(marker);
+        if (parts.length !== 2) throw new Error(`Cannot patch MCP 202 response handling in ${clientPath}`);
+        // The bundled fetch client otherwise returns {}, null, or an empty stream for a bodyless 202.
+        parts[0] += `      if (response.ok) {
+        if (opts.method === 'POST' && opts.url === '/niaiassistant/v1/mcp/' && response.status === 202) {
+          return opts.responseStyle === 'data' ? undefined : { data: undefined, ...result };
+        }
+        const parseAs =`;
+        writeFileSync(clientPath, parts.join(''));
+      }
       process.stdout.write('✓\n');
       succeeded++;
     } catch (err) {
