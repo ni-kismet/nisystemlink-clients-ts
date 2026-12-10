@@ -1,7 +1,0 @@
-{
-  "type": "major",
-  "comment": "Update dependencies and refresh generated SystemLink clients from latest OpenAPI specs. AI Assistant replaces ApiVersion/ObjectOperations with ApiVersions/AiAssistantOperations/V1Operations and adds mcpNiaiassistantV1McpPost; Comments adds queryComments; Systems Management adds system permission endpoints; User adds getDefaultOrg.",
-  "packageName": "@ni/systemlink-clients-ts",
-  "email": "1458528+fredvisser@users.noreply.github.com",
-  "dependentChangeType": "patch"
-}
